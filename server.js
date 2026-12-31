@@ -124,8 +124,8 @@ wss.on("connection", (browserWs) => {
     } catch (_) {}
   });
 });
-
-server.listen(PORT, "127.0.0.1", () => {
+const PORT = process.env.PORT || 8888;
+server.listen(PORT, "0.0.0.0", () => {
   const keyOk = !!loadKey();
   console.log("");
   console.log("Punani bridge running");
