@@ -15,7 +15,7 @@ const fs = require("fs");
 const path = require("path");
 const { WebSocketServer, WebSocket } = require("ws");
 
-const PORT = 8080;
+const PORT = process.env.PORT || 8080;
 const AGENT_ID = process.env.PUNANI_AGENT_ID || "agent_XZq6mpscCl5zaFI4";
 
 function loadKey() {
