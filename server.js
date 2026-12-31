@@ -124,7 +124,7 @@ wss.on("connection", (browserWs) => {
     } catch (_) {}
   });
 });
-const PORT = process.env.PORT || 8888;
+
 server.listen(PORT, "0.0.0.0", () => {
   const keyOk = !!loadKey();
   console.log("");
