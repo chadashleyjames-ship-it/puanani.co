@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Puanani — Your Hands-Free Master Mechanic</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #eee; }
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem 1rem;
+      background: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.85) 100%), url('puanani-z4.jpg') center/cover no-repeat;
+    }
+    h1 { font-size: clamp(2.2rem, 6vw, 4rem); margin: 0 0 1rem; line-height: 1.1; }
+    .sub { font-size: 1.25rem; max-width: 36rem; margin: 0 auto 2rem; color: #ddd; }
+    .price { font-size: 2.5rem; font-weight: 700; color: #d4a574; margin: 1.5rem 0; }
+    .cta {
+      display: inline-block;
+      background: #d4a574;
+      color: #111;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.15rem;
+      transition: transform 0.2s;
+    }
+    .cta:hover { transform: scale(1.05); }
+    .features {
+      display: grid;
+      gap: 0.75rem;
+      max-width: 40rem;
+      margin: 2.5rem auto 0;
+      text-align: left;
+    }
+    .features li {
+      list-style: none;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .badge {
+      background: rgba(0,0,0,0.5);
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="badge">Master Mechanic • Hands-Free • Real Shop Talk</div>
+    <h1>The baddest master mechanic<br>this side of the Mississippi</h1>
+    <p class="sub">Talk to Puanani about any car problem. She walks you through diagnostics, OBD2 codes, wiring, jumpers, voltage, and mods — step by step, while you keep your hands on the job.</p>
+    
+    <div class="price">$39 / month</div>
+    <a href="https://buy.stripe.com/test_3cI8wPctU7Cb5Xk4K348000" class="cta">Get Access Now</a>
+    
+    <ul class="features">
+      <li>Hands-free voice — just say “Hey Puanani” once</li>
+      <li>Knows every OBD2 code and how to fix it</li>
+      <li>Walks you through testing, jumpers, and voltage</li>
+      <li>Helps you shop the best OEM or aftermarket parts</li>
+      <li>Works on your phone or laptop in Chrome</li>
+    </ul>
+  </div>
+</body>
+</html>

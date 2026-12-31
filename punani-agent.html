@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Punani — xAI Voice Agent</title>
+  <style>
+    :root {
+      --bg: #070708;
+      --panel: #101012;
+      --elev: #16161a;
+      --fg: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: #27272a;
+      --accent: #c4a484;
+      --accent-dim: #3d3228;
+      --ok: #6aab7f;
+      --bad: #c45c5c;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #1a1410 0%, var(--bg) 55%);
+      color: var(--fg);
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--line);
+      background: rgba(10,10,12,0.9);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    header p {
+      margin: 0.25rem 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .status-dot.ok { background: var(--ok); }
+    .status-dot.err { background: var(--bad); }
+    .status-dot.busy { background: #c9a227; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--elev);
+      color: var(--fg);
+      padding: 0.45rem 0.75rem;
+      font-size: 0.85rem;
+    }
+    button.primary {
+      background: var(--accent-dim);
+      border-color: #5a4a38;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    button.connected {
+      border-color: var(--ok);
+      color: #b8f0cc;
+    }
+    #log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .msg {
+      max-width: 92%;
+      padding: 0.7rem 0.85rem;
+      border-radius: 14px;
+      line-height: 1.45;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #1a1f2a;
+      border: 1px solid #2a3344;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: #1a1614;
+      border: 1px solid #3d3228;
+    }
+    .msg.system {
+      align-self: center;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border: none;
+      text-align: center;
+      max-width: 100%;
+    }
+    .msg img.inline-pic {
+      display: block;
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 0.55rem;
+      image-rendering: -webkit-optimize-contrast;
+    }
+    .diag {
+      align-self: flex-start;
+      width: min(92%, 640px);
+      padding: 0.7rem 0.8rem;
+      border-radius: 14px;
+      border: 1px solid #3d3228;
+      background: #141210;
+    }
+    .diag h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.88rem;
+      color: var(--accent);
+    }
+    .diag p {
+      margin: 0 0 0.55rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .diag .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .diag a {
+      color: #d7c4a8;
+      font-size: 0.8rem;
+    }
+    .diag canvas, .diag img {
+      display: block;
+      width: 100%;
+      margin-top: 0.55rem;
+      border-radius: 8px;
+      background: #fff;
+      image-rendering: -webkit-optimize-contrast;
+    }
+    .composer {
+      padding: 0.75rem 1rem 1.1rem;
+      border-top: 1px solid var(--line);
+      background: rgba(10,10,12,0.95);
+    }
+    .listen-banner {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin: 0 0 0.55rem;
+      min-height: 1.3em;
+    }
+    .composer-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-end;
+    }
+    #input {
+      flex: 1;
+      min-height: 44px;
+      max-height: 120px;
+      resize: vertical;
+      padding: 0.65rem 0.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #0c0c0e;
+      color: var(--fg);
+      font: inherit;
+    }
+    #send {
+      min-width: 72px;
+      height: 44px;
+      background: var(--accent-dim);
+      border-color: #5a4a38;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .hint {
+      margin: 0.45rem 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Punani</h1>
+    <p><span class="status-dot" id="dot"></span><span id="statusLine">Start server.js, then Connect</span></p>
+    <div class="toolbar">
+      <button type="button" id="btnConnect" class="primary">Connect to voice agent</button>
+      <button type="button" id="btnClear">Clear chat</button>
+    </div>
+  </header>
+
+  <div id="log" aria-live="polite"></div>
+
+  <div class="composer">
+    <div class="listen-banner" id="listenBanner">Say “Hey Puanani” once after you Connect</div>
+    <div class="composer-row">
+      <textarea id="input" rows="1" placeholder="Or type if you need to…"></textarea>
+      <button type="button" id="send">Send</button>
+    </div>
+    <p class="hint">Say “Hey Puanani” once to open the bay. After that just talk. Say “that’s all” or “go to sleep” to close it. Diagrams only when you ask — CHARM (charm.li).</p>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const log = $("log");
+    const input = $("input");
+    const dot = $("dot");
+    const statusLine = $("statusLine");
+    const listenBanner = $("listenBanner");
+
+    const TARGET_RATE = 24000;
+    const WAKE = [
+      "hey puanani",
+      "hey punani",
+      "hey puenani",
+      "hey punani jax",
+      "hey puanani jax",
+      "okay puanani",
+      "ok puanani",
+      "puanani",
+      "punani",
+    ];
+
+    let ws = null;
+    let connected = false;
+    let assistantBuf = "";
+    let audioCtx = null;
+    let nextPlayTime = 0;
+    let playingUntil = 0;
+    let lastUserText = "";
+
+    let rec = null;
+    let recWanted = false;
+    let sessionOpen = false;
+    let commandBuf = "";
+    let commandTimer = null;
+    let lastSent = "";
+
+    function setStatus(text, kind) {
+      statusLine.textContent = text;
+      dot.className = "status-dot" + (kind ? " " + kind : "");
+    }
+    function setBanner(text) {
+      listenBanner.textContent = text;
+    }
+    function addMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = stripImageMarkdown(text);
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    function extractImageUrls(text) {
+      const out = [];
+      const md = text.matchAll(/!\[[^\]]*]\((https?:\/\/[^)\s]+)\)/g);
+      for (const m of md) out.push(m[1]);
+      const raw = text.matchAll(/https?:\/\/[^\s)]+\.(?:png|jpe?g|gif|webp|svg)(?:\?[^\s)]*)?/gi);
+      for (const m of raw) if (!out.includes(m[0])) out.push(m[0]);
+      return out;
+    }
+    function stripImageMarkdown(text) {
+      return String(text || "").replace(/!\[[^\]]*]\((https?:\/\/[^)\s]+)\)/g, "").trim();
+    }
+
+    function wantsDiagram(text) {
+      const t = " " + normalize(text) + " ";
+      const keys = [
+        "diagram", "diagrams", "schematic", "schematics", "wiring",
+        "pinout", "pin out", "fuse box", "fuse panel", "vacuum diagram",
+        "exploded view", "connector view", "ground distribution",
+        "show the wiring", "pull up the diagram", "charm", "charm.li",
+        "factory diagram", "oem diagram", "service manual diagram"
+      ];
+      return keys.some((k) => t.includes(" " + k + " ") || t.includes(k));
+    }
+
+    const MAKES = [
+      "toyota","honda","nissan","ford","chevrolet","chevy","gmc","dodge","ram",
+      "chrysler","jeep","bmw","mini","mercedes","mercedes-benz","audi","vw",
+      "volkswagen","hyundai","kia","mazda","subaru","lexus","acura","infiniti",
+      "volvo","volkswagen","porsche","mitsubishi","suzuki","isuzu","saturn",
+      "pontiac","buick","cadillac","lincoln","mercury","saab","jaguar","land rover",
+      "rover","fiat","smart","scion","hummer","oldsmobile"
+    ];
+
+    function parseVehicle(text) {
+      const t = normalize(text);
+      const year = (t.match(/\b(19[8-9]\d|20[0-2]\d)\b/) || [])[0] || "";
+      let make = "";
+      for (const m of MAKES) {
+        if (t.includes(m)) {
+          make = m === "chevy" ? "Chevrolet" : m === "vw" ? "Volkswagen" : m === "mercedes-benz" ? "Mercedes" : m.replace(/\b\w/g, (c) => c.toUpperCase());
+          if (m === "mini") make = "Mini";
+          break;
+        }
+      }
+      const topicBits = t
+        .replace(/\b(19[8-9]\d|20[0-2]\d)\b/g, " ")
+        .replace(/\b(hey|puanani|punani|please|show|me|the|a|an|diagram|diagrams|wiring|schematic|schematics|from|charm|li)\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      return { year, make, topic: topicBits };
+    }
+
+    function charmLinks(v) {
+      const base = "https://charm.li";
+      let charm = base;
+      if (v.make && v.year) charm = base + "/" + encodeURIComponent(v.make) + "/" + encodeURIComponent(v.year) + "/";
+      else if (v.make) charm = base + "/" + encodeURIComponent(v.make) + "/";
+      const q = [v.year, v.make, v.topic, "wiring diagram"].filter(Boolean).join(" ");
+      return {
+        charm,
+        charmHome: base,
+        lemon: "https://lemon-manuals.la/",
+        verify: "https://www.google.com/search?q=" + encodeURIComponent(q + " site:charm.li"),
+        cross: "https://www.google.com/search?q=" + encodeURIComponent(q + " OEM wiring schematic"),
+      };
+    }
+
+    function sharpenOnCanvas(img) {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) return null;
+        const scale = w < 900 ? Math.min(2.2, 1400 / w) : 1;
+        const cw = Math.round(w * scale);
+        const ch = Math.round(h * scale);
+        const canvas = document.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, cw, ch);
+        const data = ctx.getImageData(0, 0, cw, ch);
+        const d = data.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const avg = (d[i] + d[i + 1] + d[i + 2]) / 3;
+          let v = (avg - 128) * 1.28 + 128;
+          if (v < 0) v = 0;
+          if (v > 255) v = 255;
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        ctx.putImageData(data, 0, 0);
+        return canvas;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function attachClearedImage(parent, src) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const cleared = sharpenOnCanvas(img);
+        if (cleared) parent.appendChild(cleared);
+        else {
+          img.className = "inline-pic";
+          parent.appendChild(img);
+        }
+      };
+      img.onerror = () => {
+        const fallback = document.createElement("img");
+        fallback.className = "inline-pic";
+        fallback.src = src;
+        parent.appendChild(fallback);
+      };
+      img.src = src;
+    }
+
+    function showDiagramCard(userText, assistantText) {
+      if (!wantsDiagram(userText)) return;
+      const v = parseVehicle(userText + " " + (assistantText || ""));
+      const links = charmLinks(v);
+      const wrap = document.createElement("div");
+      wrap.className = "diag";
+      const title = [v.year, v.make, v.topic].filter(Boolean).join(" ") || "requested diagram";
+      wrap.innerHTML =
+        "<h3>CHARM diagram lookup</h3>" +
+        "<p>Factory-style diagrams from Operation CHARM (charm.li). No random photos. Open CHARM and confirm year / engine / system before you cut a wire. Contrast-only cleanup if an image file loads — labels are not redrawn.</p>" +
+        "<p><strong>" + title.replace(/</g, "") + "</strong></p>" +
+        '<div class="links">' +
+        '<a href="' + links.charm + '" target="_blank" rel="noopener">Open on charm.li</a> · ' +
+        '<a href="' + links.verify + '" target="_blank" rel="noopener">Confirm same page on CHARM search</a> · ' +
+        '<a href="' + links.cross + '" target="_blank" rel="noopener">Cross-check OEM wording</a> · ' +
+        '<a href="' + links.lemon + '" target="_blank" rel="noopener">Newer books (LEMON)</a>' +
+        "</div>";
+      const urls = extractImageUrls(assistantText || "");
+      urls.forEach((u) => attachClearedImage(wrap, u));
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: TARGET_RATE });
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function isSheTalking() {
+      return audioCtx && audioCtx.currentTime < playingUntil;
+    }
+
+    function playPcmBase64(b64) {
+      try {
+        const ctx = ensureAudio();
+        const raw = atob(b64);
+        const bytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+        const samples = new Float32Array(Math.floor(bytes.length / 2));
+        const view = new DataView(bytes.buffer);
+        for (let i = 0; i < samples.length; i++) {
+          samples[i] = view.getInt16(i * 2, true) / 32768;
+        }
+        const buf = ctx.createBuffer(1, samples.length, TARGET_RATE);
+        buf.copyToChannel(samples, 0);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        const start = Math.max(ctx.currentTime, nextPlayTime);
+        src.start(start);
+        nextPlayTime = start + buf.duration;
+        playingUntil = nextPlayTime + 0.35;
+      } catch (_) {}
+    }
+
+    function normalize(s) {
+      return (s || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function stripWake(text) {
+      let t = normalize(text);
+      const sorted = WAKE.slice().sort((a, b) => b.length - a.length);
+      for (const w of sorted) {
+        if (t.startsWith(w + " ")) return t.slice(w.length).trim();
+        if (t === w) return "";
+      }
+      return t;
+    }
+
+    function containsWake(text) {
+      const t = " " + normalize(text) + " ";
+      return WAKE.some((w) => t.includes(" " + w + " "));
+    }
+
+    function SpeechRec() {
+      return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    }
+
+    function stopRec() {
+      recWanted = false;
+      try { if (rec) rec.stop(); } catch (_) {}
+    }
+
+    function startRec() {
+      const Ctor = SpeechRec();
+      if (!Ctor) {
+        setStatus("This browser cannot listen for Hey Puanani", "err");
+        addMsg("system", "Use Google Chrome. Firefox and some in-app browsers have no speech recognition.");
+        return;
+      }
+      recWanted = true;
+      if (rec) {
+        try { rec.start(); } catch (_) {}
+        return;
+      }
+      rec = new Ctor();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = "en-US";
+      rec.maxAlternatives = 1;
+
+      rec.onresult = (ev) => {
+        if (!connected || isSheTalking()) return;
+        let interim = "";
+        let finalText = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const piece = ev.results[i][0].transcript || "";
+          if (ev.results[i].isFinal) finalText += piece + " ";
+          else interim += piece + " ";
+        }
+        const heard = normalize(finalText || interim);
+        if (!heard) return;
+
+        if (!sessionOpen) {
+          if (containsWake(heard)) {
+            sessionOpen = true;
+            commandBuf = stripWake(heard);
+            setBanner("Bay open — just talk");
+            setStatus("Hey Puanani heard — session open", "ok");
+            if (commandBuf) scheduleFlush();
+          }
+          return;
+        }
+
+        const extra = stripWake(finalText || interim);
+        if (extra) commandBuf = extra;
+        setBanner("Heard: " + (commandBuf || "…"));
+        scheduleFlush();
+      };
+
+      rec.onerror = (e) => {
+        if (e.error === "not-allowed") {
+          recWanted = false;
+          setStatus("Mic permission denied", "err");
+          addMsg("system", "Allow the microphone for this localhost page in Chrome, then Connect again.");
+          setBanner("Mic blocked");
+        }
+      };
+
+      rec.onend = () => {
+        if (recWanted && connected) {
+          try { rec.start(); } catch (_) {}
+        }
+      };
+
+      try {
+        rec.start();
+        setBanner(sessionOpen ? "Bay open — just talk" : "Say “Hey Puanani” once");
+      } catch (err) {
+        setStatus("Could not start listener", "err");
+        addMsg("system", String(err && err.message ? err.message : err));
+      }
+    }
+
+    function scheduleFlush() {
+      clearTimeout(commandTimer);
+      commandTimer = setTimeout(flushCommand, 700);
+    }
+
+    function wantsSleep(text) {
+      const t = " " + normalize(text) + " ";
+      return [" thats all ", " that's all ", " go to sleep ", " stop listening ", " bay closed ", " goodbye puanani "].some((p) => t.includes(p.trim()) || t.includes(p));
+    }
+
+    function flushCommand() {
+      if (!sessionOpen) return;
+      const text = (commandBuf || "").trim();
+      commandBuf = "";
+      if (!text || text === lastSent) {
+        setBanner("Bay open — just talk");
+        setStatus("Session open — no wake word needed", "ok");
+        return;
+      }
+      if (wantsSleep(text)) {
+        sessionOpen = false;
+        lastSent = "";
+        setBanner("Bay closed. Say Hey Puanani to open it again");
+        setStatus("Connected — say Hey Puanani once", "ok");
+        addMsg("system", "Session closed. Say Hey Puanani once to open it again.");
+        return;
+      }
+      lastSent = text;
+      sendText(text, true);
+    }
+
+    function disconnect() {
+      stopRec();
+      sessionOpen = false;
+      commandBuf = "";
+      if (ws) {
+        try { ws.close(); } catch (_) {}
+        ws = null;
+      }
+      connected = false;
+      $("btnConnect").classList.remove("connected");
+      $("btnConnect").textContent = "Connect to voice agent";
+      setStatus("Disconnected", "");
+      setBanner("Say “Hey Puanani” once after you Connect");
+    }
+
+    function connect() {
+      disconnect();
+      setStatus("Connecting…", "busy");
+      ensureAudio();
+
+      if (location.protocol === "file:") {
+        setStatus("Open this from http://localhost — not as a file", "err");
+        addMsg("system", "Wake-word listening needs Chrome + node server.js. Run the server, then open the localhost URL it prints.");
+        return;
+      }
+
+      const url = (location.protocol === "https:" ? "wss://" : "ws://") +
+        location.host + "/ws";
+      ws = new WebSocket(url);
+
+      ws.onopen = () => {
+        setStatus("Socket open — waiting for xAI…", "busy");
+      };
+
+      ws.onmessage = (ev) => {
+        let event;
+        try { event = JSON.parse(ev.data); } catch (_) { return; }
+        const t = event.type || "";
+
+        if (t === "proxy.connected") {
+          connected = true;
+          $("btnConnect").classList.add("connected");
+          $("btnConnect").textContent = "Connected — click to disconnect";
+          setStatus("Connected — say Hey Puanani once", "ok");
+          addMsg("system", "Say Hey Puanani once. After that just talk. Say “that’s all” to close the bay.");
+          startRec();
+          return;
+        }
+
+        if (t === "response.output_audio_transcript.delta" || t === "response.output_text.delta") {
+          assistantBuf += event.delta || event.text || "";
+        } else if (
+          t === "response.output_audio_transcript.done" ||
+          t === "response.output_text.done" ||
+          t === "response.done" ||
+          t === "response.completed"
+        ) {
+          if (assistantBuf.trim()) {
+            const reply = assistantBuf.trim();
+            addMsg("assistant", reply);
+            showDiagramCard(lastUserText, reply);
+            assistantBuf = "";
+          }
+          setStatus(sessionOpen ? "Session open — just talk" : "Connected — say Hey Puanani once", "ok");
+          setBanner(sessionOpen ? "Bay open — just talk" : "Say “Hey Puanani” once");
+        } else if (t === "response.output_audio.delta" && event.delta) {
+          playPcmBase64(event.delta);
+        } else if (t === "error" || event.error) {
+          const msg = event.error?.message || event.message || JSON.stringify(event);
+          addMsg("system", "Error: " + msg);
+          setStatus("Error", "err");
+        }
+      };
+
+      ws.onerror = () => {
+        setStatus("Cannot reach local server — is node server.js running?", "err");
+      };
+      ws.onclose = () => {
+        connected = false;
+        stopRec();
+        $("btnConnect").classList.remove("connected");
+        $("btnConnect").textContent = "Connect to voice agent";
+        if (!statusLine.textContent.startsWith("Error")) setStatus("Disconnected", "");
+      };
+    }
+
+    function sendText(text, fromVoice) {
+      const t = (text || "").trim();
+      if (!t) return;
+      if (!connected || !ws || ws.readyState !== WebSocket.OPEN) {
+        setStatus("Connect first", "err");
+        return;
+      }
+      nextPlayTime = 0;
+      assistantBuf = "";
+      lastUserText = t;
+      addMsg("user", t);
+      if (!fromVoice) input.value = "";
+      setStatus("Punani is responding…", "busy");
+      setBanner("Speaking…");
+
+      ws.send(JSON.stringify({
+        type: "conversation.item.create",
+        item: {
+          type: "message",
+          role: "user",
+          content: [{ type: "input_text", text: t }],
+        },
+      }));
+      ws.send(JSON.stringify({ type: "response.create" }));
+    }
+
+    $("btnConnect").addEventListener("click", () => {
+      if (connected) disconnect();
+      else connect();
+    });
+    $("send").addEventListener("click", () => sendText(input.value, false));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendText(input.value, false);
+      }
+    });
+    $("btnClear").addEventListener("click", () => {
+      log.innerHTML = "";
+      addMsg("system", "Chat cleared.");
+    });
+
+    addMsg("system", "Connect, say Hey Puanani once, then just talk. Say “that’s all” to close. Diagrams only when you ask.");
+    addMsg("assistant", "Connect me. Call my name once. After that the bay stays open.");
+  </script>
+</body>
+</html>

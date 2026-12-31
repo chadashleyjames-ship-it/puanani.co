@@ -1,0 +1,72 @@
+PUNANI VOICE AGENT — laptop setup (do in order)
+
+Your custom voice uses xAI realtime. The browser cannot send the API key
+the same way Node does, so server.js does that for you.
+
+--------------------------------
+1. Put these files in c:\puanani
+--------------------------------
+  punani-agent.html
+  server.js
+  package.json
+  START_AGENT.txt
+
+--------------------------------
+2. Create key.txt (IMPORTANT)
+--------------------------------
+In c:\puanani create a new text file named exactly:
+
+  key.txt
+
+Open it and put ONLY your API key on the first line:
+
+  xai-................................
+
+Save. Do not put the key in chat again.
+
+--------------------------------
+3. Install Node tools (one time)
+--------------------------------
+Open Command Prompt:
+
+  cd c:\puanani
+  npm install
+
+Wait until it finishes.
+
+--------------------------------
+4. Start the bridge
+--------------------------------
+Still in Command Prompt:
+
+  node server.js
+
+You should see:
+  Punani bridge running
+  Open: http://127.0.0.1:8080/
+  API key: found
+
+Leave this window OPEN.
+
+--------------------------------
+5. Open Punani
+--------------------------------
+Chrome address bar:
+
+  http://127.0.0.1:8080/
+
+Click: Connect to voice agent
+Type a message → Send
+
+--------------------------------
+If it fails
+--------------------------------
+- "API key: MISSING" → fix key.txt and restart node
+- "Cannot reach local server" → node server.js is not running
+- xAI error → regenerate key at console.x.ai (old key was exposed in chat)
+
+--------------------------------
+Security
+--------------------------------
+You pasted a key in chat earlier. After this works, revoke that key
+on console.x.ai and put a NEW key only in key.txt.
